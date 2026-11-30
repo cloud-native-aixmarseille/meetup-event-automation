@@ -30,7 +30,7 @@ Merge complete stage evidence into the diagnostic checklist. Incomplete evidence
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/organizer/reconcile-checklist@e2428fe38a634f1843f67a3e2843db590cd306bd # 12.1.1
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/organizer/reconcile-checklist@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
   with:
     # Language for generated reports (en or fr).
     # This input is required.
