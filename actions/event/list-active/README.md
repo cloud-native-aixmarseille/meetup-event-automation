@@ -30,7 +30,7 @@ List open meetup issue numbers from the caller repository using the configured e
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/event/list-active@e2428fe38a634f1843f67a3e2843db590cd306bd # 12.1.1
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/event/list-active@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
   with:
     # Language for generated reports and guidance (en or fr). Regional variants are supported; unsupported locales fall back to English.
     # This input is required.

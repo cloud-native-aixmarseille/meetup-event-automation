@@ -30,7 +30,7 @@ Request a verified organizer decision about an uncertain recorded social deliver
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/communication/recover-social@e2428fe38a634f1843f67a3e2843db590cd306bd # 12.1.1
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/communication/recover-social@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
   with:
     # GitHub token with issue read and write permissions.
     # This input is required.
