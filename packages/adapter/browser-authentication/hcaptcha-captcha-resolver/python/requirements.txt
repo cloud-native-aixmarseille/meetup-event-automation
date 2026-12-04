@@ -113,7 +113,7 @@ python-dotenv==1.2.4
     # via pydantic-settings
 pytz==2026.5
     # via hcaptcha-challenger
-pyyaml==6.0.3
+pyyaml==6.0.4
     # via -r requirements.in
 requests==2.34.2
     # via
