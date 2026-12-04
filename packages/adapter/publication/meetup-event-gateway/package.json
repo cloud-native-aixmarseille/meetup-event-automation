@@ -9,6 +9,6 @@
 		"@meetup-automation/publication": "workspace:*",
 		"playwright-core": "1.65.1",
 		"@meetup-automation/browser-authentication": "workspace:*",
-		"image-size": "^2.1.0"
+		"image-size": "^2.2.0"
 	}
 }
