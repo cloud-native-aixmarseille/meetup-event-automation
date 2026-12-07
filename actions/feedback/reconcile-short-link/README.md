@@ -30,7 +30,7 @@ Select the active feedback event across the repository and reconcile the existin
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/feedback/reconcile-short-link@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/feedback/reconcile-short-link@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
   with:
     # Language for generated reports (en or fr).
     # This input is required.
