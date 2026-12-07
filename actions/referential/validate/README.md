@@ -30,7 +30,7 @@ Validate host and speaker catalogs and report redacted counts and diagnostic cod
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/referential/validate@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/referential/validate@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
   with:
     # Language for generated reports and guidance (en or fr). Regional variants are supported; unsupported locales fall back to English.
     # This input is required.

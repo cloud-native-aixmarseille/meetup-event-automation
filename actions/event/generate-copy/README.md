@@ -30,7 +30,7 @@ Generate an AI draft of the meetup title or description using public event detai
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/event/generate-copy@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/event/generate-copy@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
   with:
     # HTTPS event URL prefix for the authorized Meetup group, ending in /events/.
     # This input is required.

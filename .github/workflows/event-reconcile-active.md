@@ -44,7 +44,7 @@ on:
 permissions: {}
 jobs:
   event-reconcile-active:
-    uses: cloud-native-aixmarseille/meetup-event-automation/.github/workflows/event-reconcile-active.yml@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
+    uses: cloud-native-aixmarseille/meetup-event-automation/.github/workflows/event-reconcile-active.yml@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
     permissions:
       contents: read
       issues: read

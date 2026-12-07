@@ -30,7 +30,7 @@ Reconcile the post-event presentation PDF while preserving its identity, source 
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/assets/reconcile-slides-pdf@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/assets/reconcile-slides-pdf@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
   with:
     # Language for generated reports (en or fr).
     # This input is required.

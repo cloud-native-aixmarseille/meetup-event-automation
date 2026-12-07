@@ -30,7 +30,7 @@ Prepare missing D-7 and D0 reminder drafts for configured destinations before th
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/communication/prepare-reminders@a9183bf2721baf659b1004ca9774c10cb609110c # 12.1.3
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/communication/prepare-reminders@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
   with:
     # HTTPS event URL prefix for the authorized Meetup group, ending in /events/.
     # This input is required.
