@@ -1701,7 +1701,7 @@ var require_util = __commonJS({
     var net = __require("node:net");
     var { Blob: Blob2 } = __require("node:buffer");
     var nodeUtil = __require("node:util");
-    var { stringify } = __require("node:querystring");
+    var { stringify: stringify2 } = __require("node:querystring");
     var { EventEmitter: EE } = __require("node:events");
     var { InvalidArgumentError } = require_errors();
     var { headerNameLowerCasedRecord } = require_constants();
@@ -1761,7 +1761,7 @@ var require_util = __commonJS({
       if (url.includes("?") || url.includes("#")) {
         throw new Error('Query params cannot be passed when url already contains "?" or "#".');
       }
-      const stringified = stringify(queryParams);
+      const stringified = stringify2(queryParams);
       if (stringified) {
         url += "?" + stringified;
       }
@@ -15818,12 +15818,12 @@ var require_util4 = __commonJS({
     function decode(ioQueue, encoding) {
       const bytes = combineByteSequences(ioQueue);
       const BOMEncoding = BOMSniffing(bytes);
-      let slice = 0;
+      let slice2 = 0;
       if (BOMEncoding !== null) {
         encoding = BOMEncoding;
-        slice = BOMEncoding === "UTF-8" ? 3 : 2;
+        slice2 = BOMEncoding === "UTF-8" ? 3 : 2;
       }
-      const sliced = bytes.slice(slice);
+      const sliced = bytes.slice(slice2);
       return new TextDecoder(encoding).decode(sliced);
     }
     function BOMSniffing(ioQueue) {
@@ -16968,7 +16968,7 @@ var require_util6 = __commonJS({
         throw new Error("Invalid cookie max-age");
       }
     }
-    function stringify(cookie) {
+    function stringify2(cookie) {
       if (cookie.name.length === 0) {
         return null;
       }
@@ -17026,7 +17026,7 @@ var require_util6 = __commonJS({
       validateCookiePath,
       validateCookieValue,
       toIMFDate,
-      stringify
+      stringify: stringify2
     };
   }
 });
@@ -17172,7 +17172,7 @@ var require_cookies = __commonJS({
   "node_modules/.pnpm/undici@6.29.1/node_modules/undici/lib/web/cookies/index.js"(exports, module) {
     "use strict";
     var { parseSetCookie } = require_parse();
-    var { stringify } = require_util6();
+    var { stringify: stringify2 } = require_util6();
     var { webidl } = require_webidl();
     var { Headers: Headers2 } = require_headers();
     function getCookies(headers) {
@@ -17215,7 +17215,7 @@ var require_cookies = __commonJS({
       webidl.argumentLengthCheck(arguments, 2, "setCookie");
       webidl.brandCheck(headers, Headers2, { strict: false });
       cookie = webidl.converters.Cookie(cookie);
-      const str = stringify(cookie);
+      const str = stringify2(cookie);
       if (str) {
         headers.append("Set-Cookie", str);
       }
@@ -19371,9 +19371,9 @@ ${value}`;
           const chunk = this.chunks[i];
           const start = i === this.lineChunkIndex ? this.linePos : 0;
           const end = i === this.chunkIndex ? this.pos : chunk.length;
-          const slice = chunk.subarray(start, end);
-          length += slice.length;
-          chunks.push(slice);
+          const slice2 = chunk.subarray(start, end);
+          length += slice2.length;
+          chunks.push(slice2);
         }
         return Buffer.concat(chunks, length);
       }
@@ -22123,7 +22123,7 @@ var require_stringify = __commonJS({
         props.push(doc.directives.tagString(tag));
       return props.join(" ");
     }
-    function stringify(item, ctx, onComment, onChompKeep) {
+    function stringify2(item, ctx, onComment, onChompKeep) {
       if (identity.isPair(item))
         return item.toString(ctx, onComment, onChompKeep);
       if (identity.isAlias(item)) {
@@ -22152,7 +22152,7 @@ var require_stringify = __commonJS({
 ${ctx.indent}${str}`;
     }
     exports.createStringifyContext = createStringifyContext;
-    exports.stringify = stringify;
+    exports.stringify = stringify2;
   }
 });
 
@@ -22162,7 +22162,7 @@ var require_stringifyPair = __commonJS({
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
-    var stringify = require_stringify();
+    var stringify2 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
       const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
@@ -22184,7 +22184,7 @@ var require_stringifyPair = __commonJS({
       });
       let keyCommentDone = false;
       let chompKeep = false;
-      let str = stringify.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
+      let str = stringify2.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
       if (!explicitKey && !ctx.inFlow && str.length > 1024) {
         if (simpleKeys)
           throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
@@ -22236,7 +22236,7 @@ ${indent}:`;
         ctx.indent = ctx.indent.substring(2);
       }
       let valueCommentDone = false;
-      const valueStr = stringify.stringify(value, ctx, () => valueCommentDone = true, () => chompKeep = true);
+      const valueStr = stringify2.stringify(value, ctx, () => valueCommentDone = true, () => chompKeep = true);
       let ws2 = " ";
       if (keyComment || vsb || vcb) {
         ws2 = vsb ? "\n" : "";
@@ -22377,7 +22377,7 @@ var require_addPairToJSMap = __commonJS({
     "use strict";
     var log = require_log();
     var merge2 = require_merge();
-    var stringify = require_stringify();
+    var stringify2 = require_stringify();
     var identity = require_identity();
     var toJS = require_toJS();
     function addPairToJSMap(ctx, map, { key, value }) {
@@ -22413,7 +22413,7 @@ var require_addPairToJSMap = __commonJS({
       if (typeof jsKey !== "object")
         return String(jsKey);
       if (identity.isNode(key) && ctx?.doc) {
-        const strCtx = stringify.createStringifyContext(ctx.doc, {});
+        const strCtx = stringify2.createStringifyContext(ctx.doc, {});
         strCtx.anchors = /* @__PURE__ */ new Set();
         for (const node of ctx.anchors.keys())
           strCtx.anchors.add(node.anchor);
@@ -22480,12 +22480,12 @@ var require_stringifyCollection = __commonJS({
   "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var stringify = require_stringify();
+    var stringify2 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyCollection(collection, ctx, options) {
       const flow = ctx.inFlow ?? collection.flow;
-      const stringify2 = flow ? stringifyFlowCollection : stringifyBlockCollection;
-      return stringify2(collection, ctx, options);
+      const stringify3 = flow ? stringifyFlowCollection : stringifyBlockCollection;
+      return stringify3(collection, ctx, options);
     }
     function stringifyBlockCollection({ comment, items }, ctx, { blockItemPrefix, flowChars, itemIndent, onChompKeep, onComment }) {
       const { indent, options: { commentString } } = ctx;
@@ -22510,7 +22510,7 @@ var require_stringifyCollection = __commonJS({
           }
         }
         chompKeep = false;
-        let str2 = stringify.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
+        let str2 = stringify2.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
         if (comment2)
           str2 += stringifyComment.lineComment(str2, itemIndent, commentString(comment2));
         if (chompKeep && comment2)
@@ -22577,7 +22577,7 @@ ${indent}${line}` : "\n";
         }
         if (comment)
           reqNewline = true;
-        let str = stringify.stringify(item, itemCtx, () => comment = null);
+        let str = stringify2.stringify(item, itemCtx, () => comment = null);
         reqNewline || (reqNewline = lines.length > linesAtValue || str.includes("\n"));
         if (i < items.length - 1) {
           str += ",";
@@ -23938,7 +23938,7 @@ var require_stringifyDocument = __commonJS({
   "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var stringify = require_stringify();
+    var stringify2 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyDocument(doc, options) {
       const lines = [];
@@ -23953,7 +23953,7 @@ var require_stringifyDocument = __commonJS({
       }
       if (hasDirectives)
         lines.push("---");
-      const ctx = stringify.createStringifyContext(doc, options);
+      const ctx = stringify2.createStringifyContext(doc, options);
       const { commentString } = ctx.options;
       if (doc.commentBefore) {
         if (lines.length !== 1)
@@ -23975,7 +23975,7 @@ var require_stringifyDocument = __commonJS({
           contentComment = doc.contents.comment;
         }
         const onChompKeep = contentComment ? void 0 : () => chompKeep = true;
-        let body = stringify.stringify(doc.contents, ctx, () => contentComment = null, onChompKeep);
+        let body = stringify2.stringify(doc.contents, ctx, () => contentComment = null, onChompKeep);
         if (contentComment)
           body += stringifyComment.lineComment(body, "", commentString(contentComment));
         if ((body[0] === "|" || body[0] === ">") && lines[lines.length - 1] === "---") {
@@ -23983,7 +23983,7 @@ var require_stringifyDocument = __commonJS({
         } else
           lines.push(body);
       } else {
-        lines.push(stringify.stringify(doc.contents, ctx));
+        lines.push(stringify2.stringify(doc.contents, ctx));
       }
       if (doc.directives?.docEnd) {
         if (doc.comment) {
@@ -26119,7 +26119,7 @@ var require_cst_scalar = __commonJS({
 var require_cst_stringify = __commonJS({
   "node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
     "use strict";
-    var stringify = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
+    var stringify2 = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
     function stringifyToken(token) {
       switch (token.type) {
         case "block-scalar": {
@@ -26172,7 +26172,7 @@ var require_cst_stringify = __commonJS({
         res += stringifyToken(value);
       return res;
     }
-    exports.stringify = stringify;
+    exports.stringify = stringify2;
   }
 });
 
@@ -27902,7 +27902,7 @@ var require_public_api = __commonJS({
       }
       return doc.toJS(Object.assign({ reviver: _reviver }, options));
     }
-    function stringify(value, replacer, options) {
+    function stringify2(value, replacer, options) {
       let _replacer = null;
       if (typeof replacer === "function" || Array.isArray(replacer)) {
         _replacer = replacer;
@@ -27927,7 +27927,7 @@ var require_public_api = __commonJS({
     exports.parse = parse5;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument2;
-    exports.stringify = stringify;
+    exports.stringify = stringify2;
   }
 });
 
@@ -43557,7 +43557,14 @@ var LocalizationComposition = class {
   }
 };
 
-// node_modules/.pnpm/@formatjs+fast-memoize@3.1.7/node_modules/@formatjs/fast-memoize/index.js
+// node_modules/.pnpm/@formatjs+fast-memoize@3.1.8/node_modules/@formatjs/fast-memoize/index.js
+var apply = Reflect.apply;
+var bind = Function.prototype.bind;
+var slice = Array.prototype.slice;
+var stringify = JSON.stringify;
+var create = Object.create;
+var defineProperty = Object.defineProperty;
+var setPrototypeOf = Object.setPrototypeOf;
 function memoize(fn3, options) {
   const cache = options && options.cache ? options.cache : cacheDefault;
   const serializer = options && options.serializer ? options.serializer : serializerDefault;
@@ -43573,23 +43580,29 @@ function monadic(fn3, cache, serializer, arg) {
   const cacheKey = isPrimitive(arg) ? arg : serializer(arg);
   let computedValue = cache.get(cacheKey);
   if (typeof computedValue === "undefined") {
-    computedValue = fn3.call(this, arg);
+    computedValue = apply(fn3, this, [arg]);
     cache.set(cacheKey, computedValue);
   }
   return computedValue;
 }
 function variadic(fn3, cache, serializer) {
-  const args = Array.prototype.slice.call(arguments, 3);
+  const args = apply(slice, arguments, [3]);
+  if (serializer === serializerDefault) setPrototypeOf(args, null);
   const cacheKey = serializer(args);
   let computedValue = cache.get(cacheKey);
   if (typeof computedValue === "undefined") {
-    computedValue = fn3.apply(this, args);
+    computedValue = apply(fn3, this, args);
     cache.set(cacheKey, computedValue);
   }
   return computedValue;
 }
 function assemble(fn3, context3, strategy, cache, serialize) {
-  return strategy.bind(context3, fn3, cache, serialize);
+  return apply(bind, strategy, [
+    context3,
+    fn3,
+    cache,
+    serialize
+  ]);
 }
 function strategyDefault(fn3, options) {
   const strategy = fn3.length === 1 ? monadic : variadic;
@@ -43602,11 +43615,18 @@ function strategyMonadic(fn3, options) {
   return assemble(fn3, this, monadic, options.cache.create(), options.serializer);
 }
 var serializerDefault = function() {
-  return JSON.stringify(arguments);
+  setPrototypeOf(arguments, null);
+  return stringify(arguments);
 };
 var ObjectWithoutPrototypeCache = class {
   constructor() {
-    this.cache = /* @__PURE__ */ Object.create(null);
+    defineProperty(this, "cache", {
+      __proto__: null,
+      value: create(null),
+      writable: true,
+      enumerable: true,
+      configurable: true
+    });
   }
   get(key) {
     return this.cache[key];
@@ -43615,7 +43635,7 @@ var ObjectWithoutPrototypeCache = class {
     this.cache[key] = value;
   }
 };
-var cacheDefault = { create: function create() {
+var cacheDefault = { create: function create2() {
   return new ObjectWithoutPrototypeCache();
 } };
 var strategies = {
@@ -46026,7 +46046,7 @@ function parse(message, opts = {}) {
   return result.val;
 }
 
-// node_modules/.pnpm/intl-messageformat@12.2.0/node_modules/intl-messageformat/index.js
+// node_modules/.pnpm/intl-messageformat@12.2.1/node_modules/intl-messageformat/index.js
 var ErrorCode = /* @__PURE__ */ (function(ErrorCode2) {
   ErrorCode2["MISSING_VALUE"] = "MISSING_VALUE";
   ErrorCode2["INVALID_VALUE"] = "INVALID_VALUE";
@@ -46336,7 +46356,7 @@ var IntlMessageFormat = class IntlMessageFormat2 {
   }
 };
 
-// node_modules/.pnpm/@formatjs+intl@6.2.0/node_modules/@formatjs/intl/index.js
+// node_modules/.pnpm/@formatjs+intl@6.2.1/node_modules/@formatjs/intl/index.js
 var IntlError = class IntlError2 extends Error {
   constructor(code, message, exception) {
     const err = exception ? exception instanceof Error ? exception : new Error(String(exception)) : void 0;
@@ -48098,8 +48118,8 @@ function removeHook(state, name, method) {
 }
 
 // node_modules/.pnpm/before-after-hook@4.0.0/node_modules/before-after-hook/index.js
-var bind = Function.bind;
-var bindable = bind.bind(bind);
+var bind2 = Function.bind;
+var bindable = bind2.bind(bind2);
 function bindApi(hook2, state, name) {
   const removeHookRef = bindable(removeHook, null).apply(
     null,
@@ -60023,7 +60043,7 @@ var YamlIssueFormDocument = class {
 import { readFile as readFile5, realpath as realpath2, stat as stat2, writeFile as writeFile3 } from "node:fs/promises";
 import { isAbsolute as isAbsolute2, relative as relative2, resolve as resolve3, sep as sep3 } from "node:path";
 
-// node_modules/.pnpm/prettier@3.10.1/node_modules/prettier/plugins/yaml.mjs
+// node_modules/.pnpm/prettier@3.10.2/node_modules/prettier/plugins/yaml.mjs
 var yaml_exports = {};
 __export(yaml_exports, {
   __parsePrettierYamlConfig: () => dl,
@@ -60665,7 +60685,7 @@ function Lt(t7, e, n) {
 }
 var ua = { preprocess: Mr, embed: mr, print: oa, massageAstNode: ys, insertPragma: Ar, getVisitorKeys: gr };
 var $r = ua;
-var Br = [{ name: "YAML", type: "data", aceMode: "yaml", extensions: [".yml", ".mir", ".reek", ".rviz", ".sublime-syntax", ".syntax", ".yaml", ".yaml-tmlanguage", ".yaml.sed", ".yml.mysql"], filenames: [".clang-format", ".clang-tidy", ".clangd", ".eslintrc", ".gemrc", ".releaserc", "CITATION.cff", "glide.lock", "pixi.lock", ".prettierrc", ".stylelintrc", ".lintstagedrc"], tmScope: "source.yaml", aliases: ["yml"], codemirrorMode: "yaml", codemirrorMimeType: "text/x-yaml", parsers: ["yaml"], vscodeLanguageIds: ["yaml", "ansible", "dockercompose", "github-actions-workflow", "home-assistant"], linguistLanguageId: 407 }];
+var Br = [{ name: "YAML", type: "data", aceMode: "yaml", extensions: [".yml", ".mir", ".reek", ".rviz", ".sublime-syntax", ".syntax", ".yaml", ".yaml-tmlanguage", ".yaml.sed", ".yml.mysql"], filenames: [".clang-format", ".clang-tidy", ".clangd", ".gemrc", ".releaserc", "CITATION.cff", "glide.lock", "pixi.lock", ".prettierrc", ".stylelintrc", ".lintstagedrc"], tmScope: "source.yaml", aliases: ["yml"], codemirrorMode: "yaml", codemirrorMimeType: "text/x-yaml", parsers: ["yaml"], vscodeLanguageIds: ["yaml", "ansible", "dockercompose", "github-actions-workflow", "home-assistant"], linguistLanguageId: 407 }];
 var bn = { bracketSpacing: { category: "Common", type: "boolean", default: true, description: "Print spaces between brackets.", oppositeDescription: "Do not print spaces between brackets." }, objectWrap: { category: "Common", type: "choice", default: "preserve", description: "How to wrap object literals.", choices: [{ value: "preserve", description: "Keep as multi-line, if there is a newline between the opening brace and first property." }, { value: "collapse", description: "Fit to a single line when possible." }] }, singleQuote: { category: "Common", type: "boolean", default: false, description: "Use single quotes instead of double quotes." }, proseWrap: { category: "Common", type: "choice", default: "preserve", description: "How to wrap prose.", choices: [{ value: "always", description: "Wrap prose if it exceeds the print width." }, { value: "never", description: "Do not wrap prose." }, { value: "preserve", description: "Wrap prose as-is." }] }, bracketSameLine: { category: "Common", type: "boolean", default: false, description: "Put > of opening tags on the last line instead of on a new line." }, singleAttributePerLine: { category: "Common", type: "boolean", default: false, description: "Enforce single attribute per line in HTML, Vue and JSX." } };
 var pa = { bracketSpacing: bn.bracketSpacing, singleQuote: bn.singleQuote, proseWrap: bn.proseWrap };
 var Rr = pa;
@@ -64868,13 +64888,13 @@ var ml = { astFormat: "yaml", parse: pl, hasPragma: Cr, hasIgnorePragma: Nr, loc
 var hl = { yaml: $r };
 var dl = ro.parse;
 
-// node_modules/.pnpm/prettier@3.10.1/node_modules/prettier/standalone.mjs
+// node_modules/.pnpm/prettier@3.10.2/node_modules/prettier/standalone.mjs
 var Mu = Object.defineProperty;
 var xt2 = (t7, e) => {
   for (var r in e) Mu(t7, r, { get: e[r], enumerable: true });
 };
 var Iu = {};
-xt2(Iu, { __debug: () => Ji2, check: () => Ki2, doc: () => lr2, format: () => ku, formatWithCursor: () => bu, getSupportInfo: () => Hi2, util: () => pr2, version: () => Au });
+xt2(Iu, { __debug: () => qi2, check: () => Hi2, doc: () => lr2, format: () => ku, formatWithCursor: () => bu, getSupportInfo: () => Ji2, util: () => pr2, version: () => Au });
 var Q2 = (t7, e) => (r, n, ...o) => r | 1 && n == null ? void 0 : (e.call(n) ?? n[t7]).apply(n, o);
 var Yu = String.prototype.replaceAll ?? function(t7, e) {
   return t7.global ? this.replace(t7, e) : this.split(t7).join(e);
@@ -67009,53 +67029,55 @@ function h(t7) {
   let e = new Set(t7);
   return (r) => e.has(r?.type);
 }
-var hf = h(["TSAsExpression", "TSSatisfiesExpression", "AsExpression", "AsConstExpression", "SatisfiesExpression"]);
-var gf = h(["SatisfiesExpression", "TSSatisfiesExpression"]);
-var yf = h(["TSUnionType", "UnionTypeAnnotation"]);
-var _f = h(["TSIntersectionType", "IntersectionTypeAnnotation"]);
-var Af = h(["TupleTypeAnnotation", "TSTupleType"]);
-var xf = h(["TSConditionalType", "ConditionalTypeAnnotation"]);
-var Tf = h(["TSTemplateLiteralType", "TemplateLiteralTypeAnnotation"]);
-var Nf = h(["TSImportType", "ImportType"]);
-var Bf = h(["TSExternalModuleReference", "ExternalModuleReference"]);
-var wf = h(["TSTypeAliasDeclaration", "TypeAlias"]);
-var Sf = h(["ReturnStatement", "ThrowStatement"]);
-var Of = h(["ReturnStatement", "ThrowStatement", "YieldExpression", "UnaryExpression"]);
-var Pf = h(["ExportDefaultDeclaration", "DeclareExportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "DeclareExportAllDeclaration"]);
+var gf = h(["TSAsExpression", "TSSatisfiesExpression", "AsExpression", "AsConstExpression", "SatisfiesExpression"]);
+var yf = h(["SatisfiesExpression", "TSSatisfiesExpression"]);
+var _f = h(["TSUnionType", "UnionTypeAnnotation"]);
+var Af = h(["TSIntersectionType", "IntersectionTypeAnnotation"]);
+var xf = h(["TupleTypeAnnotation", "TSTupleType"]);
+var Tf = h(["TSConditionalType", "ConditionalTypeAnnotation"]);
+var Nf = h(["TSTemplateLiteralType", "TemplateLiteralTypeAnnotation"]);
+var Bf = h(["TSImportType", "ImportType"]);
+var wf = h(["TSExternalModuleReference", "ExternalModuleReference"]);
+var Sf = h(["TSTypeAliasDeclaration", "TypeAlias"]);
+var Of = h(["ReturnStatement", "ThrowStatement"]);
+var Pf = h(["ReturnStatement", "ThrowStatement", "YieldExpression", "UnaryExpression"]);
+var bf = h(["ExportDefaultDeclaration", "DeclareExportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "DeclareExportAllDeclaration"]);
 var Du = h(["TSExportAssignment", "ExportAssignment"]);
-var bf = h(["AbstractMethodDefinition", "TSAbstractMethodDefinition"]);
-var kf = h(["AbstractPropertyDefinition", "TSAbstractPropertyDefinition"]);
-var If = h(["TSParameterProperty", "ParameterProperty"]);
-var Rf = h(["TSNonNullExpression", "NonNullExpression"]);
-var Lf = h(["ArrayExpression"]);
-var vf = h(["ObjectExpression"]);
-var Mf = h(["Literal", "BooleanLiteral", "BigIntLiteral", "DirectiveLiteral", "NullLiteral", "NumericLiteral", "RegExpLiteral", "StringLiteral"]);
-var Yf = h(["ObjectTypeAnnotation", "TSTypeLiteral", "TSMappedType"]);
-var jf = h(["FunctionExpression", "ArrowFunctionExpression"]);
-var Uf = h(["JSXElement", "JSXFragment"]);
-var Vf = h(["BinaryExpression", "LogicalExpression", "NGPipeExpression"]);
-var Wf = h(["CallExpression", "OptionalCallExpression"]);
-var $f = h(["MemberExpression", "OptionalMemberExpression"]);
-var zf = h(["CallExpression", "OptionalCallExpression", "NewExpression"]);
-var Gf = h(["CallExpression", "OptionalCallExpression", "NewExpression", "ImportExpression"]);
-var Kf = h(["ChainExpression", "TSNonNullExpression", "NonNullExpression"]);
-var Hf = h(["TSArrayType", "ArrayTypeAnnotation"]);
-var Jf = h(["TSTypeParameterInstantiation", "TypeParameterInstantiation"]);
-var qf = h(["TSTypeAnnotation", "TypeAnnotation"]);
-var Xf = h(["TSModuleDeclaration", "DeclareModule", "DeclareNamespace"]);
-var Qf = h(["TSConstructorType", "ConstructorTypeAnnotation"]);
-var Zf = h(["ClassDeclaration", "ClassExpression"]);
-var ep = h(["ImportNamespaceSpecifier", "ExportNamespaceSpecifier"]);
-var tp = h(["TSEnumDeclaration", "EnumDeclaration", "DeclareEnum"]);
-var rp = h(["TSEnumBody", "EnumBody"]);
-function Ci2(t7, e) {
+var kf = h(["AbstractMethodDefinition", "TSAbstractMethodDefinition"]);
+var If = h(["AbstractPropertyDefinition", "TSAbstractPropertyDefinition"]);
+var Ci2 = ["ClassProperty", "PropertyDefinition", "ClassPrivateProperty", "ClassAccessorProperty", "AccessorProperty", "AbstractPropertyDefinition", "TSAbstractPropertyDefinition", "TSAbstractAccessorProperty"];
+var Rf = h(Ci2);
+var Lf = h(["TSParameterProperty", "ParameterProperty"]);
+var vf = h(["TSNonNullExpression", "NonNullExpression"]);
+var Mf = h(["ArrayExpression"]);
+var Yf = h(["ObjectExpression"]);
+var jf = h(["Literal", "BooleanLiteral", "BigIntLiteral", "DirectiveLiteral", "NullLiteral", "NumericLiteral", "RegExpLiteral", "StringLiteral"]);
+var Uf = h(["ObjectTypeAnnotation", "TSTypeLiteral", "TSMappedType"]);
+var Vf = h(["FunctionExpression", "ArrowFunctionExpression"]);
+var Wf = h(["JSXElement", "JSXFragment"]);
+var $f = h(["BinaryExpression", "LogicalExpression", "NGPipeExpression"]);
+var zf = h(["CallExpression", "OptionalCallExpression"]);
+var Gf = h(["MemberExpression", "OptionalMemberExpression"]);
+var Kf = h(["CallExpression", "OptionalCallExpression", "NewExpression"]);
+var Hf = h(["CallExpression", "OptionalCallExpression", "NewExpression", "ImportExpression"]);
+var Jf = h(["ChainExpression", "TSNonNullExpression", "NonNullExpression"]);
+var qf = h(["TSArrayType", "ArrayTypeAnnotation"]);
+var Xf = h(["TSTypeParameterInstantiation", "TypeParameterInstantiation"]);
+var Qf = h(["TSTypeAnnotation", "TypeAnnotation"]);
+var Zf = h(["TSModuleDeclaration", "DeclareModule", "DeclareNamespace"]);
+var ep = h(["TSConstructorType", "ConstructorTypeAnnotation"]);
+var tp = h(["ClassDeclaration", "ClassExpression"]);
+var rp = h(["ImportNamespaceSpecifier", "ExportNamespaceSpecifier"]);
+var np = h(["TSEnumDeclaration", "EnumDeclaration", "DeclareEnum"]);
+var up = h(["TSEnumBody", "EnumBody"]);
+function hi2(t7, e) {
   return e = new Set(e), t7.find((r) => lu.has(r.type) && e.has(r));
 }
 function cu(t7) {
   let e = au(0, t7, (r) => r.type !== "Program" && r.type !== "File");
   return e === -1 ? t7 : t7.slice(0, e + 1);
 }
-function hi2(t7, e, r) {
+function gi2(t7, e, r) {
   let { locStart: n, locEnd: o } = r, [u, ...i] = t7, [a, ...s] = e;
   if (u === a) return [u, a];
   let D2 = n(u);
@@ -67079,20 +67101,19 @@ function sr2(t7, e, r, n, o = [], u, i) {
   }
   if (n(t7, o[0])) return p;
 }
-function gi2(t7, e) {
+function yi2(t7, e) {
   return e?.type === "ForStatement" && e.init === t7 || (e?.type === "ForInStatement" || e?.type === "ForOfStatement") && e.left === t7;
 }
-function yi2(t7, e) {
+function _i2(t7, e) {
   let { type: r } = t7;
-  return e?.type !== "DeclareExportDeclaration" && r !== "TypeParameterDeclaration" && r !== "TSTypeParameterDeclaration" && !(r === "VariableDeclaration" && gi2(t7, e)) && (r === "Directive" || r === "TypeAlias" || Du(t7) || r.startsWith("Declare") || r.startsWith("TSDeclare") || r.endsWith("Statement") || r.endsWith("Declaration"));
+  return e?.type !== "DeclareExportDeclaration" && r !== "TypeParameterDeclaration" && r !== "TSTypeParameterDeclaration" && !(r === "VariableDeclaration" && yi2(t7, e)) && (r === "Directive" || r === "TypeAlias" || Du(t7) || r.startsWith("Declare") || r.startsWith("TSDeclare") || r.endsWith("Statement") || r.endsWith("Declaration"));
 }
 var lu = /* @__PURE__ */ new Set(["JsonRoot", "ObjectExpression", "ArrayExpression", "StringLiteral", "NumericLiteral", "BooleanLiteral", "NullLiteral", "UnaryExpression", "TemplateLiteral"]);
-var _i2 = /* @__PURE__ */ new Set(["OperationDefinition", "FragmentDefinition", "VariableDefinition", "TypeExtensionDefinition", "ObjectTypeDefinition", "FieldDefinition", "DirectiveDefinition", "EnumTypeDefinition", "EnumValueDefinition", "InputValueDefinition", "InputObjectTypeDefinition", "SchemaDefinition", "OperationTypeDefinition", "InterfaceTypeDefinition", "UnionTypeDefinition", "ScalarTypeDefinition"]);
+var Ai2 = /* @__PURE__ */ new Set(["OperationDefinition", "FragmentDefinition", "VariableDefinition", "TypeExtensionDefinition", "ObjectTypeDefinition", "FieldDefinition", "DirectiveDefinition", "EnumTypeDefinition", "EnumValueDefinition", "InputValueDefinition", "InputObjectTypeDefinition", "SchemaDefinition", "OperationTypeDefinition", "InterfaceTypeDefinition", "UnionTypeDefinition", "ScalarTypeDefinition"]);
 function ar2(t7, e, r) {
   if (!e) return false;
   switch (t7.parser) {
     case "flow":
-    case "hermes":
     case "babel":
     case "babel-flow":
     case "babel-ts":
@@ -67105,14 +67126,14 @@ function ar2(t7, e, r) {
     case "yuku":
     case "yuku-ts":
     case "__babel_estree":
-      return yi2(e, r);
+      return _i2(e, r);
     case "json":
     case "json5":
     case "jsonc":
     case "json-stringify":
       return lu.has(e.type);
     case "graphql":
-      return _i2.has(e.kind);
+      return Ai2.has(e.kind);
     case "vue":
       return e.tag !== "root";
   }
@@ -67129,9 +67150,9 @@ function fu(t7, e, r) {
   if (!D2) return;
   let c, p;
   if (r.type === "JsonRoot") {
-    let l = Ci2(s, D2);
+    let l = hi2(s, D2);
     c = l, p = l;
-  } else [c, p] = hi2(s, D2, e);
+  } else [c, p] = gi2(s, D2, e);
   let { locStart: f, locEnd: m } = a;
   return [Math.min(f(c), f(p)), Math.max(m(c), m(p))];
 }
@@ -67170,7 +67191,7 @@ async function Fu(t7, e, r = 0) {
   }
   return { formatted: i.formatted, cursorOffset: -1, comments: a };
 }
-async function Ai2(t7, e) {
+async function xi2(t7, e) {
   let { ast: r, text: n } = await de2(t7, e), [o, u] = fu(n, e, r) ?? [0, 0], i = n.slice(o, u), a = Math.min(o, n.lastIndexOf(`
 `, o) + 1), s = n.slice(a, o).match(/^\s*/)[0], D2 = ge2(s, e.tabWidth), c = await Fu(i, { ...e, rangeStart: 0, rangeEnd: Number.POSITIVE_INFINITY, cursorOffset: e.cursorOffset > o && e.cursorOffset <= u ? e.cursorOffset - o : -1, endOfLine: "lf" }, D2), p = c.formatted.trimEnd(), { cursorOffset: f } = e;
   f > u ? f += p.length - i.length : c.cursorOffset >= 0 && (f = c.cursorOffset + o);
@@ -67204,14 +67225,14 @@ async function du(t7, e) {
   let r = await Ue2(e);
   return !r.hasPragma || r.hasPragma(t7);
 }
-async function xi2(t7, e) {
+async function Ti2(t7, e) {
   return (await Ue2(e)).hasIgnorePragma?.(t7);
 }
 async function cr3(t7, e) {
   let { hasBom: r, text: n, options: o } = Eu(t7, await ae2(e));
-  if (o.rangeStart >= o.rangeEnd && n !== "" || o.requirePragma && !await du(n, o) || o.checkIgnorePragma && await xi2(n, o)) return { formatted: t7, cursorOffset: e.cursorOffset, comments: [] };
+  if (o.rangeStart >= o.rangeEnd && n !== "" || o.requirePragma && !await du(n, o) || o.checkIgnorePragma && await Ti2(n, o)) return { formatted: t7, cursorOffset: e.cursorOffset, comments: [] };
   let u;
-  return o.rangeStart > 0 || o.rangeEnd < n.length ? u = await Ai2(n, o) : (!o.requirePragma && o.insertPragma && o.printer.insertPragma && !await du(n, o) && (n = o.printer.insertPragma(n)), u = await Fu(n, o)), r && (u.formatted = nn2(u.formatted), u.cursorOffset >= 0 && u.cursorOffset++), u;
+  return o.rangeStart > 0 || o.rangeEnd < n.length ? u = await xi2(n, o) : (!o.requirePragma && o.insertPragma && o.printer.insertPragma && !await du(n, o) && (n = o.printer.insertPragma(n)), u = await Fu(n, o)), r && (u.formatted = nn2(u.formatted), u.cursorOffset >= 0 && u.cursorOffset++), u;
 }
 async function Cu(t7, e, r) {
   let { text: n, options: o } = Eu(t7, await ae2(e)), u = await de2(n, o);
@@ -67235,100 +67256,100 @@ async function _u(t7, e) {
   return he2(t7, await ae2(e));
 }
 var lr2 = {};
-xt2(lr2, { builders: () => Ni2, printer: () => Bi2, utils: () => wi2 });
-var Ni2 = { join: Je2, line: et2, softline: jr2, hardline: $, literalline: qe2, group: Ot2, conditionalGroup: Lr2, fill: Rr2, lineSuffix: Ie2, lineSuffixBoundary: Ur2, cursor: te2, breakParent: ce2, ifBreak: vr2, trim: Vr2, indent: ie2, indentIfBreak: Mr2, align: De2, addAlignmentToDoc: Ze2, markAsRoot: Qe2, dedentToRoot: kr2, dedent: Ir2, hardlineWithoutBreakParent: ke2, literallineWithoutBreakParent: Pt2, label: Yr2, concat: (t7) => t7 };
-var Bi2 = { printDocToString: he2 };
-var wi2 = { willBreak: Nr2, traverseDoc: Oe2, findInDoc: Ke2, mapDoc: be2, removeLines: wr2, stripTrailingHardline: He2, replaceEndOfLine: Sr2, canBreak: Or2 };
-var Au = "3.10.1";
+xt2(lr2, { builders: () => Bi2, printer: () => wi2, utils: () => Si2 });
+var Bi2 = { join: Je2, line: et2, softline: jr2, hardline: $, literalline: qe2, group: Ot2, conditionalGroup: Lr2, fill: Rr2, lineSuffix: Ie2, lineSuffixBoundary: Ur2, cursor: te2, breakParent: ce2, ifBreak: vr2, trim: Vr2, indent: ie2, indentIfBreak: Mr2, align: De2, addAlignmentToDoc: Ze2, markAsRoot: Qe2, dedentToRoot: kr2, dedent: Ir2, hardlineWithoutBreakParent: ke2, literallineWithoutBreakParent: Pt2, label: Yr2, concat: (t7) => t7 };
+var wi2 = { printDocToString: he2 };
+var Si2 = { willBreak: Nr2, traverseDoc: Oe2, findInDoc: Ke2, mapDoc: be2, removeLines: wr2, stripTrailingHardline: He2, replaceEndOfLine: Sr2, canBreak: Or2 };
+var Au = "3.10.2";
 var pr2 = {};
-xt2(pr2, { addDanglingComment: () => ne2, addLeadingComment: () => le2, addTrailingComment: () => fe2, getAlignmentSize: () => ge2, getIndentSize: () => xu, getMaxContinuousCount: () => Tu, getNextNonSpaceNonCommentCharacter: () => Nu, getNextNonSpaceNonCommentCharacterIndex: () => Ui2, getPreferredQuote: () => Su, getStringWidth: () => Re2, hasNewline: () => J2, hasNewlineInRange: () => Ou, hasSpaces: () => Pu, isNextLineEmpty: () => Gi2, isNextLineEmptyAfterIndex: () => _t2, isPreviousLineEmpty: () => Wi2, makeString: () => zi2, skip: () => _e2, skipEverythingButNewLine: () => it2, skipInlineComment: () => Ne2, skipNewline: () => z2, skipSpaces: () => U2, skipToLineEnd: () => ot2, skipTrailingComment: () => Be2, skipWhitespace: () => on2 });
-function Si2(t7, e) {
+xt2(pr2, { addDanglingComment: () => ne2, addLeadingComment: () => le2, addTrailingComment: () => fe2, getAlignmentSize: () => ge2, getIndentSize: () => xu, getMaxContinuousCount: () => Tu, getNextNonSpaceNonCommentCharacter: () => Nu, getNextNonSpaceNonCommentCharacterIndex: () => Vi2, getPreferredQuote: () => Su, getStringWidth: () => Re2, hasNewline: () => J2, hasNewlineInRange: () => Ou, hasSpaces: () => Pu, isNextLineEmpty: () => Ki2, isNextLineEmptyAfterIndex: () => _t2, isPreviousLineEmpty: () => $i2, makeString: () => Gi2, skip: () => _e2, skipEverythingButNewLine: () => it2, skipInlineComment: () => Ne2, skipNewline: () => z2, skipSpaces: () => U2, skipToLineEnd: () => ot2, skipTrailingComment: () => Be2, skipWhitespace: () => on2 });
+function Oi2(t7, e) {
   if (e === false) return false;
   if (t7.charAt(e) === "/" && t7.charAt(e + 1) === "*") {
     for (let r = e + 2; r < t7.length; ++r) if (t7.charAt(r) === "*" && t7.charAt(r + 1) === "/") return r + 2;
   }
   return e;
 }
-var Ne2 = Si2;
-function Oi2(t7, e) {
+var Ne2 = Oi2;
+function Pi2(t7, e) {
   return e === false ? false : t7.charAt(e) === "/" && t7.charAt(e + 1) === "/" ? it2(t7, e) : e;
 }
-var Be2 = Oi2;
-function Pi2(t7, e) {
+var Be2 = Pi2;
+function bi2(t7, e) {
   let r = null, n = e;
   for (; n !== r; ) r = n, n = U2(t7, n), n = Ne2(t7, n), n = Be2(t7, n), n = z2(t7, n);
   return n;
 }
-var We2 = Pi2;
-function bi2(t7, e) {
+var We2 = bi2;
+function ki2(t7, e) {
   let r = null, n = e;
   for (; n !== r; ) r = n, n = ot2(t7, n), n = Ne2(t7, n), n = U2(t7, n);
   return n = Be2(t7, n), n = z2(t7, n), n !== false && J2(t7, n);
 }
-var _t2 = bi2;
-function ki2(t7, e) {
+var _t2 = ki2;
+function Ii2(t7, e) {
   let r = t7.lastIndexOf(`
 `);
   return r === -1 ? 0 : ge2(t7.slice(r + 1).match(/^[\t ]*/)[0], e);
 }
-var xu = ki2;
+var xu = Ii2;
 function fr2(t7) {
   if (typeof t7 != "string") throw new TypeError("Expected a string");
   return t7.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&").replace(/-/g, "\\x2d");
 }
-function Ii2(t7, e) {
+function Ri2(t7, e) {
   let r = t7.matchAll(new RegExp(`(?:${fr2(e)})+`, "g"));
   return r.reduce || (r = [...r]), r.reduce((n, [o]) => Math.max(n, o.length), 0) / e.length;
 }
-var Tu = Ii2;
-function Ri2(t7, e) {
+var Tu = Ri2;
+function Li2(t7, e) {
   let r = We2(t7, e);
   return r === false ? "" : t7.charAt(r);
 }
-var Nu = Ri2;
+var Nu = Li2;
 var Bu = Object.freeze({ character: "'", codePoint: 39 });
 var wu = Object.freeze({ character: '"', codePoint: 34 });
-var Li2 = Object.freeze({ preferred: Bu, alternate: wu });
-var vi2 = Object.freeze({ preferred: wu, alternate: Bu });
+var vi2 = Object.freeze({ preferred: Bu, alternate: wu });
+var Mi2 = Object.freeze({ preferred: wu, alternate: Bu });
 function Su(t7, e) {
-  let { preferred: r, alternate: n } = e === true || e === "'" ? Li2 : vi2, { length: o } = t7, u = 0, i = 0;
+  let { preferred: r, alternate: n } = e === true || e === "'" ? vi2 : Mi2, { length: o } = t7, u = 0, i = 0;
   for (let a = 0; a < o; a++) {
     let s = t7.charCodeAt(a);
     s === r.codePoint ? u++ : s === n.codePoint && i++;
   }
   return (u > i ? n : r).character;
 }
-function Mi2(t7, e, r) {
+function Yi2(t7, e, r) {
   for (let n = e; n < r; ++n) if (t7.charAt(n) === `
 `) return true;
   return false;
 }
-var Ou = Mi2;
-function Yi2(t7, e, r = {}) {
+var Ou = Yi2;
+function ji2(t7, e, r = {}) {
   return U2(t7, r.backwards ? e - 1 : e, r) !== e;
 }
-var Pu = Yi2;
-function ji2(t7, e, r) {
+var Pu = ji2;
+function Ui2(t7, e, r) {
   return We2(t7, r(e));
 }
-function Ui2(t7, e) {
-  return arguments.length === 2 || typeof e == "number" ? We2(t7, e) : ji2(...arguments);
+function Vi2(t7, e) {
+  return arguments.length === 2 || typeof e == "number" ? We2(t7, e) : Ui2(...arguments);
 }
-function Vi2(t7, e, r) {
+function Wi2(t7, e, r) {
   return Le2(t7, r(e));
 }
-function Wi2(t7, e) {
-  return arguments.length === 2 || typeof e == "number" ? Le2(t7, e) : Vi2(...arguments);
-}
-function $i2(t7, e, r) {
-  return _t2(t7, r(e));
+function $i2(t7, e) {
+  return arguments.length === 2 || typeof e == "number" ? Le2(t7, e) : Wi2(...arguments);
 }
 function zi2(t7, e, r) {
+  return _t2(t7, r(e));
+}
+function Gi2(t7, e, r) {
   let n = e === '"' ? "'" : '"', u = ue2(0, t7, /\\(.)|(["'])/gs, (i, a, s) => a === n ? a : s === e ? "\\" + s : s || (r && /^[^\n\r"'0-7\\bfnrt-vx\u2028\u2029]$/.test(a) ? a : "\\" + a));
   return e + u + e;
 }
-function Gi2(t7, e) {
-  return arguments.length === 2 || typeof e == "number" ? _t2(t7, e) : $i2(...arguments);
+function Ki2(t7, e) {
+  return arguments.length === 2 || typeof e == "number" ? _t2(t7, e) : zi2(...arguments);
 }
 function Fe2(t7, e = 1) {
   return async (...r) => {
@@ -67341,11 +67362,11 @@ async function ku(t7, e) {
   let { formatted: r } = await bu(t7, { ...e, cursorOffset: -1 });
   return r;
 }
-async function Ki2(t7, e) {
+async function Hi2(t7, e) {
   return await ku(t7, e) === t7;
 }
-var Hi2 = Fe2(at2, 0);
-var Ji2 = { parse: Fe2(Cu), formatAST: Fe2(hu), formatDoc: Fe2(gu), printToDoc: Fe2(yu), printDocToString: Fe2(_u) };
+var Ji2 = Fe2(at2, 0);
+var qi2 = { parse: Fe2(Cu), formatAST: Fe2(hu), formatDoc: Fe2(gu), printToDoc: Fe2(yu), printDocToString: Fe2(_u) };
 
 // packages/adapter/journey/yaml-issue-form-projection/src/yaml-issue-form-projection.ts
 var YamlIssueFormProjection = class {
