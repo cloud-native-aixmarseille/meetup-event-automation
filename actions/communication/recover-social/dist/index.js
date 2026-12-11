@@ -1697,7 +1697,7 @@ var require_util = __commonJS({
     var net = __require("node:net");
     var { Blob: Blob2 } = __require("node:buffer");
     var nodeUtil = __require("node:util");
-    var { stringify } = __require("node:querystring");
+    var { stringify: stringify2 } = __require("node:querystring");
     var { EventEmitter: EE } = __require("node:events");
     var { InvalidArgumentError } = require_errors();
     var { headerNameLowerCasedRecord } = require_constants();
@@ -1757,7 +1757,7 @@ var require_util = __commonJS({
       if (url.includes("?") || url.includes("#")) {
         throw new Error('Query params cannot be passed when url already contains "?" or "#".');
       }
-      const stringified = stringify(queryParams);
+      const stringified = stringify2(queryParams);
       if (stringified) {
         url += "?" + stringified;
       }
@@ -15814,12 +15814,12 @@ var require_util4 = __commonJS({
     function decode(ioQueue, encoding) {
       const bytes = combineByteSequences(ioQueue);
       const BOMEncoding = BOMSniffing(bytes);
-      let slice = 0;
+      let slice2 = 0;
       if (BOMEncoding !== null) {
         encoding = BOMEncoding;
-        slice = BOMEncoding === "UTF-8" ? 3 : 2;
+        slice2 = BOMEncoding === "UTF-8" ? 3 : 2;
       }
-      const sliced = bytes.slice(slice);
+      const sliced = bytes.slice(slice2);
       return new TextDecoder(encoding).decode(sliced);
     }
     function BOMSniffing(ioQueue) {
@@ -16964,7 +16964,7 @@ var require_util6 = __commonJS({
         throw new Error("Invalid cookie max-age");
       }
     }
-    function stringify(cookie) {
+    function stringify2(cookie) {
       if (cookie.name.length === 0) {
         return null;
       }
@@ -17022,7 +17022,7 @@ var require_util6 = __commonJS({
       validateCookiePath,
       validateCookieValue,
       toIMFDate,
-      stringify
+      stringify: stringify2
     };
   }
 });
@@ -17168,7 +17168,7 @@ var require_cookies = __commonJS({
   "node_modules/.pnpm/undici@6.29.1/node_modules/undici/lib/web/cookies/index.js"(exports, module) {
     "use strict";
     var { parseSetCookie } = require_parse();
-    var { stringify } = require_util6();
+    var { stringify: stringify2 } = require_util6();
     var { webidl } = require_webidl();
     var { Headers: Headers2 } = require_headers();
     function getCookies(headers) {
@@ -17211,7 +17211,7 @@ var require_cookies = __commonJS({
       webidl.argumentLengthCheck(arguments, 2, "setCookie");
       webidl.brandCheck(headers, Headers2, { strict: false });
       cookie = webidl.converters.Cookie(cookie);
-      const str = stringify(cookie);
+      const str = stringify2(cookie);
       if (str) {
         headers.append("Set-Cookie", str);
       }
@@ -19367,9 +19367,9 @@ ${value}`;
           const chunk = this.chunks[i];
           const start = i === this.lineChunkIndex ? this.linePos : 0;
           const end = i === this.chunkIndex ? this.pos : chunk.length;
-          const slice = chunk.subarray(start, end);
-          length += slice.length;
-          chunks.push(slice);
+          const slice2 = chunk.subarray(start, end);
+          length += slice2.length;
+          chunks.push(slice2);
         }
         return Buffer.concat(chunks, length);
       }
@@ -37017,7 +37017,14 @@ var LocalizationComposition = class {
   }
 };
 
-// node_modules/.pnpm/@formatjs+fast-memoize@3.1.7/node_modules/@formatjs/fast-memoize/index.js
+// node_modules/.pnpm/@formatjs+fast-memoize@3.1.8/node_modules/@formatjs/fast-memoize/index.js
+var apply = Reflect.apply;
+var bind = Function.prototype.bind;
+var slice = Array.prototype.slice;
+var stringify = JSON.stringify;
+var create = Object.create;
+var defineProperty = Object.defineProperty;
+var setPrototypeOf = Object.setPrototypeOf;
 function memoize(fn, options) {
   const cache = options && options.cache ? options.cache : cacheDefault;
   const serializer = options && options.serializer ? options.serializer : serializerDefault;
@@ -37033,23 +37040,29 @@ function monadic(fn, cache, serializer, arg) {
   const cacheKey = isPrimitive(arg) ? arg : serializer(arg);
   let computedValue = cache.get(cacheKey);
   if (typeof computedValue === "undefined") {
-    computedValue = fn.call(this, arg);
+    computedValue = apply(fn, this, [arg]);
     cache.set(cacheKey, computedValue);
   }
   return computedValue;
 }
 function variadic(fn, cache, serializer) {
-  const args = Array.prototype.slice.call(arguments, 3);
+  const args = apply(slice, arguments, [3]);
+  if (serializer === serializerDefault) setPrototypeOf(args, null);
   const cacheKey = serializer(args);
   let computedValue = cache.get(cacheKey);
   if (typeof computedValue === "undefined") {
-    computedValue = fn.apply(this, args);
+    computedValue = apply(fn, this, args);
     cache.set(cacheKey, computedValue);
   }
   return computedValue;
 }
 function assemble(fn, context3, strategy, cache, serialize) {
-  return strategy.bind(context3, fn, cache, serialize);
+  return apply(bind, strategy, [
+    context3,
+    fn,
+    cache,
+    serialize
+  ]);
 }
 function strategyDefault(fn, options) {
   const strategy = fn.length === 1 ? monadic : variadic;
@@ -37062,11 +37075,18 @@ function strategyMonadic(fn, options) {
   return assemble(fn, this, monadic, options.cache.create(), options.serializer);
 }
 var serializerDefault = function() {
-  return JSON.stringify(arguments);
+  setPrototypeOf(arguments, null);
+  return stringify(arguments);
 };
 var ObjectWithoutPrototypeCache = class {
   constructor() {
-    this.cache = /* @__PURE__ */ Object.create(null);
+    defineProperty(this, "cache", {
+      __proto__: null,
+      value: create(null),
+      writable: true,
+      enumerable: true,
+      configurable: true
+    });
   }
   get(key) {
     return this.cache[key];
@@ -37075,7 +37095,7 @@ var ObjectWithoutPrototypeCache = class {
     this.cache[key] = value;
   }
 };
-var cacheDefault = { create: function create() {
+var cacheDefault = { create: function create2() {
   return new ObjectWithoutPrototypeCache();
 } };
 var strategies = {
@@ -39486,7 +39506,7 @@ function parse(message, opts = {}) {
   return result.val;
 }
 
-// node_modules/.pnpm/intl-messageformat@12.2.0/node_modules/intl-messageformat/index.js
+// node_modules/.pnpm/intl-messageformat@12.2.1/node_modules/intl-messageformat/index.js
 var ErrorCode = /* @__PURE__ */ (function(ErrorCode2) {
   ErrorCode2["MISSING_VALUE"] = "MISSING_VALUE";
   ErrorCode2["INVALID_VALUE"] = "INVALID_VALUE";
@@ -39796,7 +39816,7 @@ var IntlMessageFormat = class IntlMessageFormat2 {
   }
 };
 
-// node_modules/.pnpm/@formatjs+intl@6.2.0/node_modules/@formatjs/intl/index.js
+// node_modules/.pnpm/@formatjs+intl@6.2.1/node_modules/@formatjs/intl/index.js
 var IntlError = class IntlError2 extends Error {
   constructor(code, message, exception) {
     const err = exception ? exception instanceof Error ? exception : new Error(String(exception)) : void 0;
@@ -41558,8 +41578,8 @@ function removeHook(state, name, method) {
 }
 
 // node_modules/.pnpm/before-after-hook@4.0.0/node_modules/before-after-hook/index.js
-var bind = Function.bind;
-var bindable = bind.bind(bind);
+var bind2 = Function.bind;
+var bindable = bind2.bind(bind2);
 function bindApi(hook2, state, name) {
   const removeHookRef = bindable(removeHook, null).apply(
     null,
