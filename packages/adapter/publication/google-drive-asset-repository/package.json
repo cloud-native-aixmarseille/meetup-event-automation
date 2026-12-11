@@ -7,7 +7,7 @@
 	"dependencies": {
 		"@googleapis/drive": "^27.1.0",
 		"@meetup-automation/publication": "workspace:*",
-		"image-size": "^2.1.0"
+		"image-size": "^2.3.0"
 	},
 	"devDependencies": {
 		"@meetup-automation/templating": "workspace:*"
