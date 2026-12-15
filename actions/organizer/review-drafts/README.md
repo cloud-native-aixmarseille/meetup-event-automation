@@ -30,7 +30,7 @@ Review content, import organizer submissions, and apply approved current values.
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/organizer/review-drafts@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/organizer/review-drafts@ca5c82cbfaca4b0fec50f54a23c857fbec2b03f3 # 12.1.5
   with:
     # HTTPS event URL prefix for the authorized Meetup group, ending in /events/.
     # This input is required.

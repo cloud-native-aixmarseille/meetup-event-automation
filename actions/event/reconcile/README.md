@@ -30,7 +30,7 @@ Read one meetup issue, derive lifecycle and readiness, and persist safe issue up
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/event/reconcile@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/event/reconcile@ca5c82cbfaca4b0fec50f54a23c857fbec2b03f3 # 12.1.5
   with:
     # HTTPS event URL prefix for the authorized Meetup group, ending in /events/.
     # This input is required.

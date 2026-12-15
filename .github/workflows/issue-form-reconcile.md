@@ -43,7 +43,7 @@ on:
 permissions: {}
 jobs:
   issue-form-reconcile:
-    uses: cloud-native-aixmarseille/meetup-event-automation/.github/workflows/issue-form-reconcile.yml@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
+    uses: cloud-native-aixmarseille/meetup-event-automation/.github/workflows/issue-form-reconcile.yml@ca5c82cbfaca4b0fec50f54a23c857fbec2b03f3 # 12.1.5
     permissions:
       contents: read
     secrets:
