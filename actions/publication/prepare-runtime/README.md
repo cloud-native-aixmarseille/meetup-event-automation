@@ -30,7 +30,7 @@ Validate the destination collection and locate its required browser authenticati
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/publication/prepare-runtime@676602972814ebcfcbe8e6647efe00865cedfdc9 # 12.1.4
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/publication/prepare-runtime@ca5c82cbfaca4b0fec50f54a23c857fbec2b03f3 # 12.1.5
   with:
     # Language for the preparation report (en or fr).
     # This input is required.
