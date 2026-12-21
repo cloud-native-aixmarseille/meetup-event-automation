@@ -30,7 +30,7 @@ Reconcile managed Drive folders, template copies, approved cover placement, docu
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/assets/reconcile-documents@ca5c82cbfaca4b0fec50f54a23c857fbec2b03f3 # 12.1.5
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/assets/reconcile-documents@24ba8fbdf8f0494a3f4e6aa201e314db81839018 # 12.1.6
   with:
     # GitHub App bot owning content approval state.
     # This input is required.
