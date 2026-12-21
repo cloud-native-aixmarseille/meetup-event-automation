@@ -30,7 +30,7 @@ Validate referentials and synchronize the public meetup issue form. Invalid reco
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/issue-form/reconcile@ca5c82cbfaca4b0fec50f54a23c857fbec2b03f3 # 12.1.5
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/issue-form/reconcile@24ba8fbdf8f0494a3f4e6aa201e314db81839018 # 12.1.6
   with:
     # Language for generated reports and guidance (en or fr). Regional variants are supported; unsupported locales fall back to English.
     # This input is required.

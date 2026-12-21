@@ -30,7 +30,7 @@ Generate one durable proposal without applying it.
 ## Usage
 
 ```yaml
-- uses: cloud-native-aixmarseille/meetup-event-automation/actions/communication/generate-slack-post@ca5c82cbfaca4b0fec50f54a23c857fbec2b03f3 # 12.1.5
+- uses: cloud-native-aixmarseille/meetup-event-automation/actions/communication/generate-slack-post@24ba8fbdf8f0494a3f4e6aa201e314db81839018 # 12.1.6
   with:
     # HTTPS event URL prefix for the authorized Meetup group, ending in /events/.
     # This input is required.
