@@ -77594,7 +77594,7 @@ var DriveBoundedStream = class {
 // packages/adapter/publication/google-drive-asset-repository/src/drive-content-image.ts
 import { createHash as createHash3 } from "node:crypto";
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/bmp.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/bmp.js
 var BMP = {
   validate: (view) => view.is(0, "BM"),
   calculate: (view) => ({
@@ -77603,7 +77603,7 @@ var BMP = {
   })
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/ico.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/ico.js
 var TYPE_ICON = 1;
 var SIZE_HEADER = 2 + 2 + 2;
 var SIZE_IMAGE_ENTRY = 1 + 1 + 1 + 1 + 2 + 2 + 4 + 4;
@@ -77647,7 +77647,7 @@ var ICO = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/cur.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/cur.js
 var TYPE_CURSOR = 2;
 var CUR = {
   validate(view) {
@@ -77661,7 +77661,7 @@ var CUR = {
   calculate: (view) => ICO.calculate(view)
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/dds.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/dds.js
 var DDS = {
   validate: (view) => view.u32le(0) === 542327876,
   calculate: (view) => ({
@@ -77670,7 +77670,7 @@ var DDS = {
   })
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/gif.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/gif.js
 var GIF = {
   validate: (view) => view.is(0, "GIF8") && (view.u8(4) === 55 || view.u8(4) === 57) && view.u8(5) === 97,
   calculate: (view) => ({
@@ -77679,14 +77679,30 @@ var GIF = {
   })
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/utils.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/utils.js
 var BOX_HEADER_SIZE = 8;
+var EXTENDED_BOX_HEADER_SIZE = 16;
 var fourCC = (text) => text.charCodeAt(0) << 24 | text.charCodeAt(1) << 16 | text.charCodeAt(2) << 8 | text.charCodeAt(3);
 function readBox(view, offset, boxCode) {
-  if (view.byteLength - offset < BOX_HEADER_SIZE)
+  const remaining = view.byteLength - offset;
+  if (remaining < BOX_HEADER_SIZE)
     return void 0;
-  const boxSize = view.u32be(offset);
-  if (view.byteLength - offset < boxSize)
+  const sizeField = view.u32be(offset);
+  let boxSize;
+  if (sizeField === 1) {
+    if (remaining < EXTENDED_BOX_HEADER_SIZE)
+      return void 0;
+    const largeSize = view.u64be(offset + 8);
+    if (largeSize < BigInt(EXTENDED_BOX_HEADER_SIZE) || largeSize > BigInt(remaining)) {
+      return void 0;
+    }
+    boxSize = Number(largeSize);
+  } else if (sizeField === 0) {
+    boxSize = remaining;
+  } else {
+    boxSize = sizeField;
+  }
+  if (remaining < boxSize)
     return void 0;
   return {
     offset,
@@ -77698,24 +77714,20 @@ function findBox(view, boxName, startOffset) {
   const boxCode = fourCC(boxName);
   let currentOffset = startOffset;
   while (currentOffset < view.byteLength) {
-    if (view.byteLength - currentOffset < 4)
+    if (view.byteLength - currentOffset < BOX_HEADER_SIZE)
       break;
-    if (view.u32be(currentOffset) < BOX_HEADER_SIZE) {
-      currentOffset += BOX_HEADER_SIZE;
-      continue;
-    }
     const box = readBox(view, currentOffset, boxCode);
     if (!box)
       break;
     if (box.matches) {
       return { name: boxName, offset: box.offset, size: box.size };
     }
-    currentOffset += box.size;
+    currentOffset += Math.max(box.size, BOX_HEADER_SIZE);
   }
   return void 0;
 }
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/heif.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/heif.js
 var brandMap = {
   avif: "avif",
   avis: "avif",
@@ -77802,28 +77814,22 @@ var readItemAssociations = (view, metaBox, iprpBox, ipcoBox) => {
   }
   return byItem;
 };
-var findAssociationsForProperty = (byItem, propertyIndex) => {
-  if (!byItem)
-    return void 0;
-  for (const associations of byItem.values()) {
-    if (associations.includes(propertyIndex))
-      return associations;
-  }
-  return void 0;
-};
-var collectClapBoxes = (view, start, end) => {
-  const claps = [];
-  let offset = start;
-  while (offset + 8 <= end) {
-    const size = view.u32be(offset);
-    if (size < 8 || offset + size > end)
-      break;
-    if (view.is(offset + 4, "clap")) {
-      claps.push({ offset, size });
+var findAssociationsForProperty = (byItem) => {
+  const byProperty = /* @__PURE__ */ new Map();
+  if (byItem) {
+    for (const associations of byItem.values()) {
+      for (const index of associations) {
+        if (!byProperty.has(index))
+          byProperty.set(index, associations);
+      }
     }
-    offset += size;
   }
-  return claps;
+  return (propertyIndex) => byProperty.get(propertyIndex);
+};
+var recordSequentialClap = (ispeClaps, clapBox) => {
+  if (ispeClaps.length > 0 && !ispeClaps[ispeClaps.length - 1]) {
+    ispeClaps[ispeClaps.length - 1] = clapBox;
+  }
 };
 var HEIF = {
   validate(view) {
@@ -77845,11 +77851,11 @@ var HEIF = {
     const images = [];
     const rawSizes = [];
     const ispeIndices = [];
+    const ispeClaps = [];
     const clapByIndex = /* @__PURE__ */ new Map();
     let orientation = 1;
     let offset = ipcoBox.offset + 8;
     const end = ipcoBox.offset + ipcoBox.size;
-    const clapBoxes = collectClapBoxes(view, offset, end);
     let pendingIrot;
     let pendingImir;
     let irotByIndex;
@@ -77865,19 +77871,18 @@ var HEIF = {
         }
         const rawWidth = view.u32be(offset + 12);
         const rawHeight = view.u32be(offset + 16);
-        const nextIspeBox = findBox(view, "ispe", offset + size);
-        const clapLimit = Math.min(end, nextIspeBox?.offset ?? end);
-        const clapBox = clapBoxes.find((clap) => clap.offset >= offset + size && clap.offset < clapLimit);
-        const clapped = clapBox ? applyClap(view, clapBox, rawWidth, rawHeight) : void 0;
         orientation = toOrientation(pendingIrot, pendingImir);
         const raw = { height: rawHeight, width: rawWidth };
-        images.push(clapped ?? raw);
+        images.push(raw);
         rawSizes.push(raw);
+        ispeClaps.push(void 0);
         ispeIndices.push(propertyIndex);
         pendingIrot = void 0;
         pendingImir = void 0;
       } else if (view.is(offset + 4, "clap")) {
-        clapByIndex.set(propertyIndex, { offset, size });
+        const clapBox = { offset, size };
+        clapByIndex.set(propertyIndex, clapBox);
+        recordSequentialClap(ispeClaps, clapBox);
       } else if (view.is(offset + 4, "irot")) {
         const angle = view.u8(offset + 8) & 3;
         pendingIrot = angle;
@@ -77895,18 +77900,15 @@ var HEIF = {
       offset += size;
     }
     const itemAssociations = readItemAssociations(view, metaBox, iprpBox, ipcoBox);
+    const associationsForProperty = findAssociationsForProperty(itemAssociations);
     const pitmBox = metaBox && findBox(view, "pitm", metaBox.offset + 12);
     const primaryItemId = pitmBox ? view.u8(pitmBox.offset + 8) === 0 ? view.u16be(pitmBox.offset + 12) : view.u32be(pitmBox.offset + 12) : void 0;
     const primaryAssociations = primaryItemId !== void 0 ? itemAssociations?.get(primaryItemId) : void 0;
-    if (itemAssociations) {
-      for (let i2 = 0; i2 < images.length; i2++) {
-        const associations = findAssociationsForProperty(itemAssociations, ispeIndices[i2]);
-        if (!associations)
-          continue;
-        const clapBox = findAssociated(associations, clapByIndex);
-        const raw = rawSizes[i2];
-        images[i2] = clapBox ? applyClap(view, clapBox, raw.width, raw.height) ?? raw : raw;
-      }
+    for (let i2 = 0; i2 < images.length; i2++) {
+      const associations = associationsForProperty(ispeIndices[i2]);
+      const clapBox = associations ? findAssociated(associations, clapByIndex) : ispeClaps[i2];
+      const raw = rawSizes[i2];
+      images[i2] = clapBox ? applyClap(view, clapBox, raw.width, raw.height) ?? raw : raw;
     }
     if (primaryAssociations) {
       const irot = findAssociated(primaryAssociations, irotByIndex);
@@ -77928,7 +77930,7 @@ var HEIF = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/icns.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/icns.js
 var SIZE_HEADER2 = 4 + 4;
 var FILE_LENGTH_OFFSET = 4;
 var ENTRY_LENGTH_OFFSET = 4;
@@ -78005,7 +78007,7 @@ var ICNS = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/j2c.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/j2c.js
 var J2C = {
   validate: (view) => view.u32be(0) === 4283432785,
   calculate: (view) => ({
@@ -78014,7 +78016,7 @@ var J2C = {
   })
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/jp2.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/jp2.js
 var JP2 = {
   validate(view) {
     if (!view.is(4, "jP  "))
@@ -78037,7 +78039,7 @@ var JP2 = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/exif.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/exif.js
 var EXIF_TAG = {
   ORIENTATION: 274
 };
@@ -78079,7 +78081,7 @@ var readExif = (view, offset = 0, wanted = Object.values(EXIF_TAG)) => {
 };
 var readExifOrientation = (view, offset = 0) => readExif(view, offset)?.tags[EXIF_TAG.ORIENTATION];
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/view.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/view.js
 var decoder = new TextDecoder();
 var View = class _View extends DataView {
   static from(input) {
@@ -78141,7 +78143,7 @@ var View = class _View extends DataView {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/jpg.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/jpg.js
 var EXIF_MARKER = "Exif";
 var APP1_DATA_SIZE_BYTES = 2;
 var EXIF_HEADER_BYTES = 6;
@@ -78200,7 +78202,7 @@ var JPG = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/utils/bit-reader.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/utils/bit-reader.js
 var BitReader = class {
   input;
   endianness;
@@ -78215,7 +78217,7 @@ var BitReader = class {
     let bitsRead = 0;
     while (bitsRead < length) {
       if (this.byteOffset >= this.input.length) {
-        throw new Error("Reached end of input");
+        throw new RangeError("Reached end of input");
       }
       const currentByte = this.input[this.byteOffset];
       const bitsLeft = 8 - this.bitOffset;
@@ -78240,7 +78242,7 @@ var BitReader = class {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/jxl-stream.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/jxl-stream.js
 function calculateImageDimension(reader, isSmallImage) {
   if (isSmallImage) {
     return 8 * (1 + reader.getBits(5));
@@ -78271,7 +78273,7 @@ var JXLStream = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/jxl.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/jxl.js
 function copyRange(view, start, end) {
   return new Uint8Array(view.buffer.slice(view.byteOffset + start, view.byteOffset + end));
 }
@@ -78323,7 +78325,7 @@ var JXL = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/jxr.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/jxr.js
 var TAG = {
   WIDTH: 48256,
   HEIGHT: 48257
@@ -78349,7 +78351,7 @@ var JXR = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/ktx.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/ktx.js
 var KTX = {
   validate: (view) => view.is(1, "KTX 11") || view.is(1, "KTX 20"),
   calculate: (view) => {
@@ -78363,7 +78365,7 @@ var KTX = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/png.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/png.js
 var pngSignature = "PNG\r\n\n";
 var pngImageHeaderChunkName = "IHDR";
 var pngExifChunkName = "eXIf";
@@ -78410,7 +78412,7 @@ var PNG = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/pnm.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/pnm.js
 var PNMTypes = {
   P1: "pbm/ascii",
   P2: "pgm/ascii",
@@ -78500,7 +78502,7 @@ var PNM = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/psd.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/psd.js
 var PSD = {
   validate: (view) => view.is(0, "8BPS"),
   calculate: (view) => ({
@@ -78509,7 +78511,7 @@ var PSD = {
   })
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/svg.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/svg.js
 var svgReg = /<svg\s([^>"']|"[^"]*"|'[^']*')*>/;
 var extractorRegExps = {
   height: /\sheight=(['"])([^%]+?)\1/,
@@ -78597,7 +78599,7 @@ var SVG = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/tga.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/tga.js
 var IMAGE_TYPES = /* @__PURE__ */ new Set([1, 2, 3, 9, 10, 11]);
 var COLOR_MAPPED_IMAGE_TYPES = /* @__PURE__ */ new Set([1, 9]);
 var PIXEL_DEPTHS = /* @__PURE__ */ new Set([8, 15, 16, 24, 32]);
@@ -78630,7 +78632,7 @@ var TGA = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/tiff.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/tiff.js
 var CONSTANTS = {
   TAG: {
     WIDTH: 256,
@@ -78737,7 +78739,7 @@ var TIFF = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/webp.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/webp.js
 function calculateExtended(view) {
   return {
     height: 1 + view.u24le(27),
@@ -78781,7 +78783,7 @@ var WEBP = {
   }
 };
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/types/index.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/types/index.js
 var typeHandlers = /* @__PURE__ */ new Map([
   ["bmp", BMP],
   ["cur", CUR],
@@ -78807,7 +78809,7 @@ var typeHandlers = /* @__PURE__ */ new Map([
 ]);
 var types3 = Array.from(typeHandlers.keys());
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/detector.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/detector.js
 var firstBytes = /* @__PURE__ */ new Map([
   [0, ["cur", "heif", "ico", "jp2", "jxl", "tga"]],
   [56, ["psd"]],
@@ -78839,7 +78841,7 @@ function detector(view) {
   return candidates?.find(predicate) || types3.find(predicate);
 }
 
-// node_modules/.pnpm/image-size@2.3.0/node_modules/image-size/dist/esm/lookup.js
+// node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/dist/esm/lookup.js
 var globalOptions = {
   disabledTypes: []
 };
@@ -90131,7 +90133,7 @@ var YamlIssueFormDocument = class {
 import { readFile as readFile5, realpath as realpath2, stat as stat3, writeFile as writeFile3 } from "node:fs/promises";
 import { isAbsolute as isAbsolute2, relative as relative2, resolve as resolve3, sep as sep2 } from "node:path";
 
-// node_modules/.pnpm/prettier@3.10.2/node_modules/prettier/plugins/yaml.mjs
+// node_modules/.pnpm/prettier@3.10.3/node_modules/prettier/plugins/yaml.mjs
 var yaml_exports = {};
 __export(yaml_exports, {
   __parsePrettierYamlConfig: () => dl,
@@ -94976,7 +94978,7 @@ var ml = { astFormat: "yaml", parse: pl, hasPragma: Cr, hasIgnorePragma: Nr, loc
 var hl = { yaml: $r };
 var dl = ro.parse;
 
-// node_modules/.pnpm/prettier@3.10.2/node_modules/prettier/standalone.mjs
+// node_modules/.pnpm/prettier@3.10.3/node_modules/prettier/standalone.mjs
 var Mu = Object.defineProperty;
 var xt2 = (t8, e2) => {
   for (var r2 in e2) Mu(t8, r2, { get: e2[r2], enumerable: true });
@@ -97129,7 +97131,7 @@ var wf = h2(["TSExternalModuleReference", "ExternalModuleReference"]);
 var Sf = h2(["TSTypeAliasDeclaration", "TypeAlias"]);
 var Of = h2(["ReturnStatement", "ThrowStatement"]);
 var Pf = h2(["ReturnStatement", "ThrowStatement", "YieldExpression", "UnaryExpression"]);
-var bf = h2(["ExportDefaultDeclaration", "DeclareExportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "DeclareExportAllDeclaration"]);
+var bf = h2(["ExportDefaultDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "DeclareExportDeclaration", "DeclareExportAllDeclaration"]);
 var Du = h2(["TSExportAssignment", "ExportAssignment"]);
 var kf = h2(["AbstractMethodDefinition", "TSAbstractMethodDefinition"]);
 var If = h2(["AbstractPropertyDefinition", "TSAbstractPropertyDefinition"]);
@@ -97348,7 +97350,7 @@ xt2(lr2, { builders: () => Bi2, printer: () => wi2, utils: () => Si2 });
 var Bi2 = { join: Je2, line: et2, softline: jr2, hardline: $, literalline: qe2, group: Ot2, conditionalGroup: Lr2, fill: Rr2, lineSuffix: Ie2, lineSuffixBoundary: Ur2, cursor: te2, breakParent: ce2, ifBreak: vr2, trim: Vr2, indent: ie2, indentIfBreak: Mr2, align: De2, addAlignmentToDoc: Ze2, markAsRoot: Qe2, dedentToRoot: kr2, dedent: Ir2, hardlineWithoutBreakParent: ke2, literallineWithoutBreakParent: Pt2, label: Yr2, concat: (t8) => t8 };
 var wi2 = { printDocToString: he2 };
 var Si2 = { willBreak: Nr2, traverseDoc: Oe2, findInDoc: Ke2, mapDoc: be2, removeLines: wr2, stripTrailingHardline: He2, replaceEndOfLine: Sr2, canBreak: Or2 };
-var Au = "3.10.2";
+var Au = "3.10.3";
 var pr2 = {};
 xt2(pr2, { addDanglingComment: () => ne2, addLeadingComment: () => le2, addTrailingComment: () => fe2, getAlignmentSize: () => ge2, getIndentSize: () => xu, getMaxContinuousCount: () => Tu, getNextNonSpaceNonCommentCharacter: () => Nu, getNextNonSpaceNonCommentCharacterIndex: () => Vi2, getPreferredQuote: () => Su, getStringWidth: () => Re2, hasNewline: () => J2, hasNewlineInRange: () => Ou, hasSpaces: () => Pu, isNextLineEmpty: () => Ki2, isNextLineEmptyAfterIndex: () => _t2, isPreviousLineEmpty: () => $i2, makeString: () => Gi2, skip: () => _e2, skipEverythingButNewLine: () => it2, skipInlineComment: () => Ne2, skipNewline: () => z2, skipSpaces: () => U2, skipToLineEnd: () => ot2, skipTrailingComment: () => Be2, skipWhitespace: () => on2 });
 function Oi2(t8, e2) {
