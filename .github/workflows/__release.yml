@@ -44,7 +44,7 @@ jobs:
 
       # App-authenticated tags trigger the main CI documentation workflow.
       - id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.CI_BOT_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }} # zizmor: ignore[secrets-outside-env] CI bot authentication triggers tag workflows
@@ -56,14 +56,14 @@ jobs:
 
       - name: Plan release
         id: plan-release
-        uses: hoverkraft-tech/ci-github-publish/actions/release/plan@79515002f850e714d4c76f07983e6eb1ba97bea5 # 3.1.1
+        uses: hoverkraft-tech/ci-github-publish/actions/release/plan@6e5e8ea10078a0d4361e09c00b1490029b255c20 # 4.0.0
         with:
           target-ref: ${{ github.sha }}
           github-token: ${{ steps.app-token.outputs.token }}
 
       - name: Create and publish release
         if: steps.plan-release.outputs.should-release == 'true' && steps.plan-release.outputs.tag != ''
-        uses: hoverkraft-tech/ci-github-publish/actions/release/create@79515002f850e714d4c76f07983e6eb1ba97bea5 # 3.1.1
+        uses: hoverkraft-tech/ci-github-publish/actions/release/create@6e5e8ea10078a0d4361e09c00b1490029b255c20 # 4.0.0
         with:
           tag: ${{ steps.plan-release.outputs.tag }}
           target-ref: ${{ github.sha }}
