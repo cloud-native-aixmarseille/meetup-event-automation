@@ -85,7 +85,7 @@ pillow==13.0.0
     # via
     #   hcaptcha-challenger
     #   matplotlib
-playwright==1.66.0
+playwright==1.66.1
     # via
     #   -r requirements.in
     #   hcaptcha-challenger
@@ -113,7 +113,7 @@ python-dotenv==1.2.4
     # via pydantic-settings
 pytz==2026.5
     # via hcaptcha-challenger
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via -r requirements.in
 requests==2.34.2
     # via
