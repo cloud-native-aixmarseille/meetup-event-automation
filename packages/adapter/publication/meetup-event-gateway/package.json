@@ -7,8 +7,8 @@
 	"dependencies": {
 		"@meetup-automation/localization": "workspace:*",
 		"@meetup-automation/publication": "workspace:*",
-		"playwright-core": "1.66.0",
+		"playwright-core": "1.66.1",
 		"@meetup-automation/browser-authentication": "workspace:*",
-		"image-size": "^2.3.0"
+		"image-size": "^2.4.0"
 	}
 }
